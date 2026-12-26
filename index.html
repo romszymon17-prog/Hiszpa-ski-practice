@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hiszpański A1–B1</title>
+<meta name="claude:search" content="Aplikacja do nauki hiszpańskich słówek dla Polaków. Fiszki i quiz z poziomami A1–B1 oraz tematami takimi jak praca i podróże, z wymową i zapisem postępów.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf0ee;--card:#fff;--ink:#14264a;--mute:#566580;--line:#c9d6d3;--mark:#ffe066;--ok:#17805a;--no:#c2415b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a30;--card:#1a2946;--ink:#edf3ff;--mute:#a7b5d0;--line:#33456a;--mark:#6b5a10;--ok:#5fd3a4;--no:#ff8da1;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a30;--card:#1a2946;--ink:#edf3ff;--mute:#a7b5d0;--line:#33456a;--mark:#6b5a10;--ok:#5fd3a4;--no:#ff8da1;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:20px 16px}
+h1{font:700 2rem/1.1 'Bricolage Grotesque',sans-serif;margin:0 0 14px}
+button{font:600 1rem Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{padding:6px 12px;font-size:.9rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.card{width:100%;min-height:270px;margin-top:8px;border-radius:20px;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;background:var(--card) repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px)}
+.word{font:700 2.2rem/1.2 'Bricolage Grotesque',sans-serif;overflow-wrap:anywhere}
+.tr{font-size:1.5rem;font-weight:600;background:var(--mark);padding:2px 10px}
+.mute{color:var(--mute);font-weight:400;font-size:.95rem}
+.ok{border-color:var(--ok);color:var(--ok)}.no{border-color:var(--no);color:var(--no)}
+.opts{display:grid;gap:8px;margin-top:10px}
+progress{width:100%;height:8px;accent-color:var(--ok)}
+.item{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hiszpański">
+</head>
+<body>
+<main>
+<h1>Hiszpański</h1>
+<div class="chips" id="cats"></div>
+<div class="chips" id="modes"></div>
+<progress id="bar" value="0" max="1" aria-label="Postęp w zestawie"></progress>
+<div class="mute" id="stat"></div>
+<div id="view"></div>
+</main>
+<script>
+const D={
+'A1':`hola|cześć
+adiós|do widzenia
+gracias|dziękuję
+por favor|proszę
+sí|tak
+no|nie
+perdón|przepraszam
+buenos días|dzień dobry
+buenas noches|dobranoc
+la casa|dom
+el agua|woda
+el pan|chleb
+la leche|mleko
+el café|kawa
+el té|herbata
+la manzana|jabłko
+el huevo|jajko
+la carne|mięso
+el pescado|ryba
+el queso|ser
+el perro|pies
+el gato|kot
+el libro|książka
+la mesa|stół
+la silla|krzesło
+la puerta|drzwi
+la ventana|okno
+la cama|łóżko
+el coche|samochód
+el tren|pociąg
+la escuela|szkoła
+la madre|matka
+el padre|ojciec
+el hermano|brat
+la hermana|siostra
+el hijo|syn
+la hija|córka
+el amigo|przyjaciel
+el niño|chłopiec
+la niña|dziewczynka
+la ciudad|miasto
+la calle|ulica
+la tienda|sklep
+el dinero|pieniądze
+el día|dzień
+la noche|noc
+hoy|dzisiaj
+mañana|jutro
+ayer|wczoraj
+el sol|słońce
+la lluvia|deszcz
+grande|duży
+pequeño|mały
+nuevo|nowy
+viejo|stary
+bueno|dobry
+malo|zły
+caliente|gorący
+frío|zimny
+rojo|czerwony
+azul|niebieski
+verde|zielony
+blanco|biały
+negro|czarny
+uno|jeden
+dos|dwa
+tres|trzy
+cuatro|cztery
+cinco|pięć
+seis|sześć
+siete|siedem
+ocho|osiem
+nueve|dziewięć
+diez|dziesięć
+comer|jeść
+beber|pić
+dormir|spać
+ir|iść
+venir|przychodzić
+ver|widzieć
+leer|czytać
+escribir|pisać
+hablar|mówić
+trabajar|pracować
+tener|mieć
+querer|chcieć
+ser|być (cecha stała)
+estar|być (stan, miejsce)
+vivir|mieszkać, żyć`,
+'A2':`el aeropuerto|lotnisko
+la estación|stacja
+la playa|plaża
+la montaña|góra
+el río|rzeka
+el bosque|las
+el pueblo|miasteczko
+las vacaciones|wakacje
+el billete|bilet
+la maleta|walizka
+la cocina|kuchnia
+el baño|łazienka
+el dormitorio|sypialnia
+el jardín|ogród
+el cuchillo|nóż
+el tenedor|widelec
+la cuchara|łyżka
+el plato|talerz
+la comida|jedzenie
+la fruta|owoc
+la verdura|warzywo
+el precio|cena
+el regalo|prezent
+la fiesta|impreza
+el cumpleaños|urodziny
+la pregunta|pytanie
+la respuesta|odpowiedź
+la palabra|słowo
+barato|tani
+caro|drogi
+fácil|łatwy
+difícil|trudny
+temprano|wcześnie
+tarde|późno
+cansado|zmęczony
+feliz|szczęśliwy
+triste|smutny
+ocupado|zajęty
+limpio|czysty
+sucio|brudny
+siempre|zawsze
+nunca|nigdy
+a veces|czasami
+cerca|blisko
+lejos|daleko
+comprar|kupować
+vender|sprzedawać
+pagar|płacić
+abrir|otwierać
+cerrar|zamykać
+empezar|zaczynać
+terminar|kończyć
+viajar|podróżować
+llegar|przybywać
+salir|wychodzić
+esperar|czekać
+buscar|szukać
+encontrar|znajdować
+olvidar|zapominać
+aprender|uczyć się`,
+'B1':`la experiencia|doświadczenie
+el consejo|rada
+la oportunidad|okazja
+el medio ambiente|środowisko
+la salud|zdrowie
+la sociedad|społeczeństwo
+la costumbre|zwyczaj
+el éxito|sukces
+el fracaso|porażka
+la meta|cel
+el esfuerzo|wysiłek
+la ventaja|zaleta
+la desventaja|wada
+el peligro|niebezpieczeństwo
+la noticia|wiadomość
+el acuerdo|porozumienie
+la opinión|opinia
+el sueño|sen, marzenie
+disponible|dostępny
+necesario|konieczny
+orgulloso|dumny
+preocupado|zmartwiony
+sin embargo|jednak
+aunque|chociaż
+todavía|jeszcze
+ya|już
+mientras|podczas gdy
+además|ponadto
+mejorar|poprawiać
+lograr|osiągnąć
+evitar|unikać
+recomendar|polecać
+aprovechar|wykorzystać
+darse cuenta|zdać sobie sprawę
+echar de menos|tęsknić
+acordarse|pamiętać
+quejarse|narzekać
+crecer|rosnąć
+ahorrar|oszczędzać
+gastar|wydawać`,
+'Praca':`el trabajo|praca
+la oficina|biuro
+el jefe|szef
+el compañero|kolega z pracy
+el empleado|pracownik
+la empresa|firma
+la reunión|spotkanie
+el horario|grafik
+el sueldo|pensja
+el contrato|umowa
+la entrevista|rozmowa kwalifikacyjna
+el descanso|przerwa
+las horas extra|nadgodziny
+el turno|zmiana
+el almacén|magazyn
+el cliente|klient
+la factura|faktura
+el correo|poczta, e-mail
+el ordenador|komputer
+la tarea|zadanie`,
+'Podróże':`el avión|samolot
+el autobús|autobus
+el metro|metro
+el pasaporte|paszport
+el equipaje|bagaż
+el vuelo|lot
+la salida|wyjście, odjazd
+la llegada|przyjazd
+el hotel|hotel
+la habitación|pokój
+la reserva|rezerwacja
+la llave|klucz
+el mapa|mapa
+a la derecha|w prawo
+a la izquierda|w lewo
+todo recto|prosto
+¿dónde está?|gdzie jest?
+¿cuánto cuesta?|ile to kosztuje?
+la cuenta|rachunek
+¡ayuda!|pomocy!`,
+'Jedzenie':`el arroz|ryż
+la sopa|zupa
+la ensalada|sałatka
+el pollo|kurczak
+el jamón|szynka
+el tomate|pomidor
+la patata|ziemniak
+la cebolla|cebula
+la zanahoria|marchew
+el plátano|banan
+la naranja|pomarańcza
+la fresa|truskawka
+el azúcar|cukier
+la sal|sól
+la mantequilla|masło
+el zumo|sok
+la cerveza|piwo
+el vino|wino
+el postre|deser
+el helado|lody`,
+'Zdrowie':`el médico|lekarz
+el hospital|szpital
+la farmacia|apteka
+la medicina|lekarstwo
+el dolor|ból
+la fiebre|gorączka
+la tos|kaszel
+el resfriado|przeziębienie
+la cabeza|głowa
+la garganta|gardło
+el estómago|żołądek
+la espalda|plecy
+la mano|dłoń
+el pie|stopa
+la pierna|noga
+el brazo|ramię
+el diente|ząb
+el ojo|oko
+me duele|boli mnie
+estoy enfermo|jestem chory`,
+'Potoczne':`¿qué tal?|co słychać?
+muy bien|bardzo dobrze
+vale|okej
+claro|jasne
+no pasa nada|nic nie szkodzi
+de nada|nie ma za co
+hasta luego|na razie
+¡qué bien!|super!
+¡qué pena!|szkoda!
+no sé|nie wiem
+no entiendo|nie rozumiem
+más despacio|wolniej
+¿cómo te llamas?|jak masz na imię?
+me llamo|nazywam się
+mucho gusto|miło mi
+me gusta|podoba mi się
+tengo hambre|jestem głodny
+tengo sed|chce mi się pić
+¡salud!|na zdrowie!
+¡buen viaje!|szerokiej drogi!`};
+const Y={"A1": "yo=ja;tú=ty;él=on;ella=ona;nosotros=my;ellos=oni;usted=pan, pani;qué=co;quién=kto;dónde=gdzie;cuándo=kiedy;cómo=jak;por qué=dlaczego;cuánto=ile;aquí=tutaj;allí=tam;y=i;o=lub;pero=ale;porque=ponieważ;con=z;sin=bez;muy=bardzo;mucho=dużo;poco=mało;más=więcej;menos=mniej;bien=dobrze;mal=źle;ahora=teraz;la familia=rodzina;el abuelo=dziadek;la abuela=babcia;el hombre=mężczyzna;la mujer=kobieta;el bebé=niemowlę;el nombre=imię;el país=kraj;el parque=park;el banco=bank;el restaurante=restauracja;el mercado=targ;el teléfono=telefon;la bolsa=torba;la ropa=ubranie;la camisa=koszula;los zapatos=buty;el pantalón=spodnie;el vestido=sukienka;el abrigo=płaszcz;el sombrero=kapelusz;la flor=kwiat;el árbol=drzewo;el pájaro=ptak;el caballo=koń;la vaca=krowa;el cielo=niebo;el mar=morze;la nieve=śnieg;el viento=wiatr;la semana=tydzień;el mes=miesiąc;el año=rok;la hora=godzina;el minuto=minuta;lunes=poniedziałek;martes=wtorek;miércoles=środa;jueves=czwartek;viernes=piątek;sábado=sobota;domingo=niedziela;enero=styczeń;febrero=luty;marzo=marzec;abril=kwiecień;mayo=maj;junio=czerwiec;julio=lipiec;agosto=sierpień;septiembre=wrzesień;octubre=październik;noviembre=listopad;diciembre=grudzień;la primavera=wiosna;el verano=lato;el otoño=jesień;el invierno=zima;amarillo=żółty;marrón=brązowy;gris=szary;rosa=różowy;once=jedenaście;doce=dwanaście;veinte=dwadzieścia;treinta=trzydzieści;cien=sto;mil=tysiąc;correr=biegać;andar=chodzić;nadar=pływać;cantar=śpiewać;bailar=tańczyć;cocinar=gotować;jugar=grać, bawić się;ayudar=pomagać;amar=kochać;dar=dawać;tomar=brać;hacer=robić;saber=wiedzieć;poder=móc;decir=mówić, powiedzieć;mirar=patrzeć;escuchar=słuchać", "A2": "el barrio=dzielnica;el edificio=budynek;el piso=mieszkanie, piętro;la escalera=schody;el ascensor=winda;el salón=salon;la nevera=lodówka;el horno=piekarnik;el espejo=lustro;la manta=koc;la almohada=poduszka;la toalla=ręcznik;el jabón=mydło;el vaso=szklanka;la taza=filiżanka;la botella=butelka;la cena=kolacja;el desayuno=śniadanie;el almuerzo=obiad;el camarero=kelner;la carta=menu, list;la oferta=promocja;la tarjeta=karta;el efectivo=gotówka;la talla=rozmiar;la farmacia=apteka;el correo=poczta;la biblioteca=biblioteka;el museo=muzeum;el cine=kino;el teatro=teatr;la iglesia=kościół;la plaza=plac;el puente=most;la esquina=róg;el semáforo=sygnalizacja;la carretera=droga;la bicicleta=rower;el taxi=taksówka;el barco=statek;el viaje=podróż;el turista=turysta;la foto=zdjęcie;el paisaje=krajobraz;la isla=wyspa;el lago=jezioro;la arena=piasek;la piedra=kamień;la nube=chmura;la tormenta=burza;el tiempo=pogoda, czas;el calor=upał;la niebla=mgła;el tío=wujek;la tía=ciocia;el primo=kuzyn;el marido=mąż;la esposa=żona;el novio=chłopak (partner);la novia=dziewczyna (partnerka);el vecino=sąsiad;la boda=ślub;la canción=piosenka;la película=film;el partido=mecz;el equipo=drużyna;el deporte=sport;el juego=gra;la clase=lekcja;el examen=egzamin;los deberes=praca domowa;el cuaderno=zeszyt;el bolígrafo=długopis;el lápiz=ołówek;la frase=zdanie;el idioma=język;el error=błąd;la historia=historia;el periódico=gazeta;el mensaje=wiadomość;la pantalla=ekran;la contraseña=hasło;aburrido=nudny;divertido=zabawny;interesante=ciekawy;importante=ważny;peligroso=niebezpieczny;seguro=bezpieczny, pewny;pesado=ciężki;ligero=lekki;lleno=pełny;vacío=pusty;rápido=szybki;lento=wolny;fuerte=silny;débil=słaby;rico=smaczny, bogaty;pobre=biedny;bonito=ładny;feo=brzydki;alto=wysoki;bajo=niski;largo=długi;corto=krótki;ancho=szeroki;estrecho=wąski;antes=przedtem;después=potem;luego=później;pronto=wkrótce;entre=pomiędzy;detrás=z tyłu;delante=z przodu;debajo=pod;encima=na, nad;dentro=w środku;fuera=na zewnątrz;enfrente=naprzeciwko;entonces=więc, wtedy;también=też;tampoco=też nie;casi=prawie;demasiado=zbyt;bastante=dość;quizás=może;levantarse=wstawać;acostarse=kłaść się spać;ducharse=brać prysznic;vestirse=ubierać się;lavar=myć, prać;limpiar=sprzątać;conducir=prowadzić auto;volar=latać;descansar=odpoczywać;preguntar=pytać;contestar=odpowiadać;entender=rozumieć;recordar=pamiętać", "B1": "la infancia=dzieciństwo;la juventud=młodość;la vejez=starość;la amistad=przyjaźń;el matrimonio=małżeństwo;el divorcio=rozwód;la pareja=para, partner;el recuerdo=wspomnienie;la esperanza=nadzieja;el miedo=strach;la alegría=radość;la tristeza=smutek;la vergüenza=wstyd;la confianza=zaufanie;el respeto=szacunek;la mentira=kłamstwo;la verdad=prawda;la duda=wątpliwość;la razón=powód, racja;la culpa=wina;el deseo=pragnienie;el objetivo=cel;el reto=wyzwanie;la solución=rozwiązanie;el problema=problem;la decisión=decyzja;la elección=wybór;el cambio=zmiana;el crecimiento=wzrost;el desarrollo=rozwój;la investigación=badanie;la ciencia=nauka;la tecnología=technologia;la red=sieć;la ley=prawo;el gobierno=rząd;el derecho=prawo (przywilej);el deber=obowiązek;la paz=pokój;la guerra=wojna;la pobreza=ubóstwo;la riqueza=bogactwo;la economía=gospodarka;el impuesto=podatek;el ahorro=oszczędność;el préstamo=pożyczka;la deuda=dług;el alquiler=czynsz;la hipoteca=hipoteka;el seguro=ubezpieczenie;la contaminación=zanieczyszczenie;el reciclaje=recykling;la naturaleza=przyroda;el clima=klimat;la sequía=susza;la inundación=powódź;el incendio=pożar;el terremoto=trzęsienie ziemi;la energía=energia;la basura=śmieci;la población=ludność;el ciudadano=obywatel;la frontera=granica;el extranjero=cudzoziemiec, zagranica;la cultura=kultura;la tradición=tradycja;la religión=religia;el arte=sztuka;la pintura=malarstwo;la escultura=rzeźba;la obra=dzieło;el escritor=pisarz;el cantante=piosenkarz;el actor=aktor;el público=publiczność;la entrada=bilet wstępu, wejście;la exposición=wystawa;el concierto=koncert;la carrera=studia, kariera;el título=dyplom, tytuł;la beca=stypendium;el conocimiento=wiedza;la habilidad=umiejętność;la formación=szkolenie;el ascenso=awans;el despido=zwolnienie;el paro=bezrobocio;la huelga=strajk;la jubilación=emerytura;la solicitud=podanie;el requisito=wymóg;el plazo=termin;la cita=spotkanie, wizyta;la queja=skarga;la disculpa=przeprosiny;el permiso=pozwolenie;la multa=mandat;la norma=zasada;la ventaja principal=główna zaleta;el nivel=poziom;la calidad=jakość;la cantidad=ilość;la mayoría=większość;la mitad=połowa;conseguir=zdobyć;intentar=próbować;decidir=decydować;elegir=wybierać;compartir=dzielić się;discutir=dyskutować, kłócić się;convencer=przekonywać;prometer=obiecywać;proponer=proponować;sugerir=sugerować;aceptar=przyjmować;rechazar=odrzucać;apoyar=wspierać;proteger=chronić;destruir=niszczyć;construir=budować;producir=produkować;reducir=zmniejszać;aumentar=zwiększać;desarrollar=rozwijać;investigar=badać;descubrir=odkrywać;inventar=wynaleźć;suponer=przypuszczać;parecer=wydawać się;soler=mieć zwyczaj;atreverse=odważyć się;enfadarse=złościć się;preocuparse=martwić się;alegrarse=cieszyć się;casarse=brać ślub;mudarse=przeprowadzać się;jubilarse=przejść na emeryturę;apenas=ledwo;incluso=nawet;según=według;a pesar de=pomimo;por lo tanto=dlatego;de repente=nagle;a menudo=często;por cierto=przy okazji;al final=w końcu;en cuanto=gdy tylko;ojalá=oby", "Osobowość": "amable=miły;simpático=sympatyczny;antipático=niesympatyczny;tímido=nieśmiały;abierto=otwarty;alegre=wesoły;serio=poważny;tranquilo=spokojny;nervioso=nerwowy;paciente=cierpliwy;impaciente=niecierpliwy;generoso=hojny;tacaño=skąpy;egoísta=samolubny;honesto=uczciwy;sincero=szczery;mentiroso=kłamliwy;trabajador=pracowity;perezoso=leniwy;inteligente=inteligentny;listo=bystry;tonto=głupi;gracioso=śmieszny;educado=dobrze wychowany;maleducado=niegrzeczny;valiente=odważny;cobarde=tchórzliwy;orgulloso=dumny;humilde=skromny;cariñoso=czuły;celoso=zazdrosny;optimista=optymista;pesimista=pesymista;responsable=odpowiedzialny;ordenado=porządny;desordenado=bałaganiarz;creativo=kreatywny;curioso=ciekawski;terco=uparty;sensible=wrażliwy;independiente=niezależny;sociable=towarzyski;leal=lojalny;ambicioso=ambitny;divertido=zabawny", "Czasowniki": "ser=być (cecha stała);estar=być (stan, miejsce);tener=mieć;hacer=robić;ir=iść;venir=przychodzić;poder=móc;querer=chcieć;deber=musieć;saber=wiedzieć;conocer=znać;decir=powiedzieć;hablar=mówić;ver=widzieć;mirar=patrzeć;oír=słyszeć;escuchar=słuchać;dar=dawać;tomar=brać;poner=kłaść;traer=przynosić;llevar=nieść, nosić;salir=wychodzić;entrar=wchodzić;volver=wracać;quedar=zostawać, umawiać się;pensar=myśleć;creer=wierzyć, sądzić;sentir=czuć;vivir=mieszkać;trabajar=pracować;estudiar=uczyć się, studiować;leer=czytać;escribir=pisać;comer=jeść;beber=pić;dormir=spać;comprar=kupować;pagar=płacić;pedir=prosić, zamawiać;ayudar=pomagać;necesitar=potrzebować;usar=używać;abrir=otwierać;cerrar=zamykać;empezar=zaczynać;terminar=kończyć;cambiar=zmieniać;llamar=dzwonić, wołać;enviar=wysyłać;recibir=otrzymywać;perder=gubić, przegrywać;ganar=wygrywać, zarabiać;caer=spadać;subir=wchodzić na górę;bajar=schodzić;sentarse=siadać;levantarse=wstawać", "Przymiotniki": "bueno=dobry;malo=zły;grande=duży;pequeño=mały;nuevo=nowy;viejo=stary;joven=młody;alto=wysoki;bajo=niski;largo=długi;corto=krótki;gordo=gruby;delgado=szczupły;guapo=przystojny;bonito=ładny;feo=brzydki;rápido=szybki;lento=wolny;fácil=łatwy;difícil=trudny;caro=drogi;barato=tani;caliente=gorący;frío=zimny;templado=ciepły, letni;limpio=czysty;sucio=brudny;lleno=pełny;vacío=pusty;duro=twardy;blando=miękki;seco=suchy;mojado=mokry;claro=jasny;oscuro=ciemny;dulce=słodki;salado=słony;amargo=gorzki;picante=ostry;rico=smaczny, bogaty;pobre=biedny;fuerte=silny;débil=słaby;sano=zdrowy;enfermo=chory;feliz=szczęśliwy;triste=smutny;cansado=zmęczony;ocupado=zajęty;libre=wolny (nie zajęty);abierto=otwarty;cerrado=zamknięty;cierto=prawdziwy;falso=fałszywy;posible=możliwy;imposible=niemożliwy;mismo=ten sam;otro=inny"};
+for(const k in Y){const have=new Set((D[k]||'').split('\n').map(l=>l.split('|')[0]));const add=Y[k].split(';').map(x=>x.split('=')).filter(a=>!have.has(a[0])&&have.add(a[0])).map(a=>a.join('|')).join('\n');D[k]=D[k]?D[k]+'\n'+add:add}
+let cat='A1',mode='Fiszki',queue=[],cur,open=false,known={};
+try{known=JSON.parse(localStorage.getItem('hiszp'))||{}}catch(e){}
+const $=id=>document.getElementById(id);
+const list=c=>D[c].split('\n').map(l=>l.split('|'));
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const save=()=>{try{localStorage.setItem('hiszp',JSON.stringify(known))}catch(e){}};
+function el(tag,text,cls,fn){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;if(fn)e.onclick=fn;return e}
+function chips(id,items,sel,fn){$(id).replaceChildren(...items.map(i=>el('button',i,i===sel?'on':'',()=>fn(i))))}
+function start(){queue=mix(list(cat).filter(w=>!known[w[0]]));next()}
+function next(){cur=queue[0];open=false;draw()}
+function say(){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(cur[0]);u.lang='es-ES';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function answer(ok){queue.shift();if(ok){known[cur[0]]=1;save()}else queue.splice(3,0,cur);next()}
+function draw(){
+chips('cats',Object.keys(D),cat,c=>{cat=c;start()});
+chips('modes',['Fiszki','Quiz','Lista'],mode,m=>{mode=m;start()});
+const all=list(cat),n=all.filter(w=>known[w[0]]).length,v=$('view');
+$('bar').value=n/all.length;$('stat').textContent=`Umiesz ${n} z ${all.length} słówek`;
+v.replaceChildren();
+if(mode==='Lista'){all.forEach(w=>{const r=el('div','','item');r.append(el('b',(known[w[0]]?'✓ ':'')+w[0]),el('span',w[1]));v.append(r)});return}
+if(!cur){const c=el('div','','card');c.append(el('div','Brawo!','word'),el('div','Cały zestaw opanowany. Wybierz inny albo powtórz ten.'));
+v.append(c,el('button','Powtórz zestaw','',()=>{all.forEach(w=>delete known[w[0]]);save();start()}));return}
+const card=el('div','','card');card.append(el('div',cur[0],'word'));
+const listen=el('button','🔊 Posłuchaj','',say);
+if(mode==='Fiszki'){
+if(open)card.append(el('div',cur[1],'tr'),el('div',cur[2]||'','mute'));
+v.append(card,listen);
+const r=el('div','','row');
+if(open)r.append(el('button','Jeszcze nie','no',()=>answer(false)),el('button','Umiem','ok',()=>answer(true)));
+else{const b=el('button','Pokaż tłumaczenie','on',()=>{open=true;draw()});b.style.gridColumn='1/-1';r.append(b)}
+v.append(r);
+}else{
+const opts=mix([cur[1],...mix(all.filter(w=>w!==cur)).slice(0,3).map(w=>w[1])]);
+const box=el('div','','opts');let done=false;
+opts.forEach(o=>box.append(el('button',o,'',ev=>{
+if(done)return;done=true;const ok=o===cur[1];
+ev.target.className=ok?'ok':'no';
+[...box.children].forEach(b=>{if(b.textContent===cur[1])b.className='ok'});
+card.append(el('div',cur[2]||'','mute'));
+box.append(el('button','Dalej','on',()=>answer(ok)));
+})));
+v.append(card,listen,box);
+}}
+start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
